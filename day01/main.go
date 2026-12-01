@@ -1,83 +1,51 @@
 package main
 
 import (
-	"bufio"
 	"fmt"
-	"io"
-	"os"
 	"slices"
 	"sort"
-	"strconv"
-	"strings"
+
+	filehandler "github.com/bata94/aoc26/file_handler"
 )
 
 const (
 	PATH_DATA_EXAMPLE = "day01/dataExample.txt"
-	PATH_DATA_1 = "day01/data1.txt"
+	PATH_DATA_1       = "day01/data1.txt"
 )
 
 type Container struct {
-	ID int
+	ID  int
 	Occ int
 }
 
+type Containers []Container
+
+func (c *Containers) Add(container Container) {
+	*c = append(*c, container)
+}
+
+func (c Containers) Increment(i int) {
+	c[i].Occ += 1
+}
+
 func main() {
-	file, err := os.Open(PATH_DATA_1)
-	if err != nil {
-		panic(err)
-	}
+	nums := filehandler.MustReadInts(PATH_DATA_1)
+	cLs := Containers{}
 
-	defer file.Close()
-	scanner := bufio.NewReader(file)
+	for _, n := range nums {
+		cFound := slices.IndexFunc(cLs, func(c Container) bool {
+			return c.ID == n
+		})
 
-	cLs := []Container{}
-	if err != nil {
-		fmt.Println(err)
-		panic(err)
-	}
-
-	for {
-		l, err := scanner.ReadString('\n')
-		if err == io.EOF {
-				if len(l) != 0 {
-						fmt.Print(l) // Print last line if not empty
-				}
-				break
-		}
-		if err != nil {
-				panic(err)
-		}
-
-		n, err := strconv.Atoi(strings.TrimSuffix(l, "\n"))
-		if err != nil {
-			panic(err)
-		}
-
-		if cLs == nil {
-			cLs = append(cLs, Container{ID: n, Occ: 1})
+		if cFound >= 0 {
+			cLs.Increment(cFound)
 		} else {
-			cFound := -1
-			for i, c := range(cLs) {
-				if c.ID == n {
-					cFound = i
-					break
-				}
-			}
-
-			if cFound >=0 {
-				cLs[cFound].Occ += 1
-			} else {
-				cLs = append(cLs, Container{ID: n, Occ: 1})
-			}
+			cLs.Add(Container{ID: n, Occ: 1})
 		}
 	}
 
 	sort.Slice(cLs, func(x, y int) bool {
-		if cLs[x].Occ > cLs[y].Occ {
-			return true
-		} else {
-			return false
-		}
+		return cLs[x].Occ > cLs[y].Occ
 	})
 
 	fmt.Println("Sorted List: ", cLs)
